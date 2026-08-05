@@ -1,0 +1,118 @@
+clear;
+clc;
+close all;
+
+% 1) Sampling settings
+Fs = 1000;
+t = 0:1/Fs:0.999;
+
+% 2) Create signal
+noise = 0.2*randn(size(t));
+
+x = sin(2*pi*53*t) + 0.5*sin(2*pi*120*t) + noise;
+
+
+% 3) Time domain
+subplot(3,1,1)
+
+plot(t,x)
+
+xlabel("Time (s)")
+ylabel("Amplitude")
+title("Time Domain Signal")
+grid on
+
+
+% 4) FFT preparation
+N = length(x);
+
+resolution = Fs/N;
+
+
+% 5) Normal FFT
+
+Y = fft(x);
+
+A = abs(Y);
+
+A_single = 2*(A/N);
+
+
+
+% 6) Window
+
+w = hann(N)';
+
+x_windowed = x.*w;
+
+
+% 7) Window FFT
+
+Y_window = fft(x_windowed);
+
+A_window = abs(Y_window);
+
+A_window = 2*(A_window/N);
+
+
+
+% 8) Frequency axis
+
+f = (0:N-1)*(Fs/N);
+
+
+% Take positive frequencies only
+
+f = f(1:N/2+1);
+
+A_single = A_single(1:N/2+1);
+
+A_window = A_window(1:N/2+1);
+
+
+
+% 9) Plot FFT without window
+
+subplot(3,1,2)
+
+plot(f,A_single)
+
+xlabel("Frequency (Hz)")
+ylabel("Magnitude")
+title("FFT Without Window")
+
+grid on
+
+
+
+% 10) Plot FFT with window
+
+subplot(3,1,3)
+
+plot(f,A_window)
+
+xlabel("Frequency (Hz)")
+ylabel("Magnitude")
+title("FFT With Hann Window")
+
+grid on
+
+
+
+% 11) Find dominant frequency
+
+[max_value,index] = max(A_single);
+
+disp("Dominant Frequency:")
+disp(f(index))
+
+
+
+% 12) Find top frequencies
+
+[pks,locs] = findpeaks(A_single,'SortStr','descend');
+
+top_frequencies = f(locs(1:2));
+
+disp("Top Detected Frequencies:")
+disp(top_frequencies)
